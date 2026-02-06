@@ -1,13 +1,14 @@
 import { defineConfig } from "drizzle-kit";
-import { getLocalD1Url } from "@every-app/sdk/cloudflare/server";
+import { config } from "dotenv";
 
-const localUrl = getLocalD1Url();
+config({ path: ".env" });
+config({ path: ".env.local", override: true });
 
 export default defineConfig({
-  dialect: "sqlite",
+  dialect: "postgresql",
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dbCredentials: {
-    url: localUrl || "", // Empty fallback for CI/non-dev environments
+    url: process.env.DATABASE_URL || "",
   },
 });

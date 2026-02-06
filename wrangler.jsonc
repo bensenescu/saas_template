@@ -7,24 +7,12 @@
   "observability": {
     "enabled": true,
   },
-  "services": [
+  "hyperdrive": [
     {
-      "binding": "EVERY_APP_GATEWAY",
-      "service": "every-app-gateway",
-    },
-  ],
-  "kv_namespaces": [
-    {
-      "binding": "KV",
-      "id": "27988928b64b47d294bcfa1ad5aa0ed5",
-    },
-  ],
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "every-simple-todo-template",
-      "database_id": "ee2bec54-c197-4389-a35b-1454b6b28a90",
-      "migrations_dir": "drizzle",
+      "binding": "HYPERDRIVE",
+      // Replace with your Hyperdrive config ID after running:
+      //   npx wrangler hyperdrive create <name> --connection-string="postgres://..."
+      "id": "placeholder",
     },
   ],
 }

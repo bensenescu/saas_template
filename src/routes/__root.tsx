@@ -6,6 +6,7 @@ import {
   createRootRoute,
   Outlet,
   useLocation,
+  useNavigate,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -16,9 +17,17 @@ import appCss from "@/client/styles/app.css?url";
 import { Toaster } from "sonner";
 import { Sidebar } from "@/client/components/Sidebar";
 import { TabBar } from "@/client/components/TabBar";
-import { EmbeddedAppProvider } from "@every-app/sdk/tanstack";
 import { todoCollection, queryClient, persister } from "@/client/tanstack-db";
 import { useLiveQuery } from "@tanstack/react-db";
+import { useEffect } from "react";
+import { useSession } from "@/client/hooks/useSession";
+
+const PUBLIC_ROUTES = [
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+];
 
 export const Route = createRootRoute({
   head: () => ({
@@ -71,9 +80,40 @@ export const Route = createRootRoute({
 
 function AppLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { data: session, isPending } = useSession();
 
-  // Always fetch todos regardless of route so that they are preloaded
-  useLiveQuery((q) => q.from({ todo: todoCollection }));
+  const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
+  const isAuthRoute = isPublicRoute;
+
+  useEffect(() => {
+    if (isPending) return;
+    if (!session && !isPublicRoute) {
+      const currentUrl =
+        typeof window !== "undefined"
+          ? window.location.pathname + window.location.search
+          : location.pathname;
+      navigate({
+        to: "/sign-in",
+        search: currentUrl !== "/" ? { redirect: currentUrl } : undefined,
+        replace: true,
+      });
+    }
+  }, [session, isPending, isPublicRoute, navigate, location.pathname]);
+
+  // Only fetch todos when authenticated (prevents noisy 401s)
+  useLiveQuery(
+    (q) => (session?.user ? q.from({ todo: todoCollection }) : undefined),
+    [session?.user],
+  );
+
+  if (isAuthRoute) {
+    return (
+      <div className="min-h-[100dvh] bg-base-100">
+        <Outlet />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col md:flex-row h-[100dvh] overflow-hidden bg-base-200">
@@ -107,16 +147,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             client={queryClient}
             persistOptions={{ persister }}
           >
-            <EmbeddedAppProvider appId={import.meta.env.VITE_APP_ID}>
-              <>
-                {children}
-                <Toaster
-                  position="bottom-right"
-                  mobileOffset={{ bottom: 100 }}
-                />
-                <TanStackRouterDevtools position="bottom-right" />
-              </>
-            </EmbeddedAppProvider>
+            <>
+              {children}
+              <Toaster position="bottom-right" mobileOffset={{ bottom: 100 }} />
+              <TanStackRouterDevtools position="bottom-right" />
+            </>
           </PersistQueryClientProvider>
         </ClientOnly>
         <Scripts />

@@ -1,7 +1,6 @@
 node_modules
 package-lock.json
 yarn.lock
-.dev.vars
 dist/
 .wrangler
 
@@ -10,8 +9,7 @@ dist/
 .DS_Store
 .cache
 .env
-.env.local
-.env.production
+.env.*
 .vercel
 .output
 .nitro
@@ -25,3 +23,6 @@ dist/
 /blob-report/
 /playwright/.cache/
 .tanstack
+
+# Localflare generated files
+.localflare/

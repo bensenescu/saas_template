@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { todos } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and } from "@/db/drizzle";
 
 // Types for repository operations
 type CreateTodo = {
@@ -19,7 +19,7 @@ type UpdateTodo = {
  */
 async function findAllByUserId(userId: string) {
   return db.query.todos.findMany({
-    where: eq(todos.userId, userId),
+    where: eq(todos.userId as any, userId) as any,
     columns: {
       id: true,
       title: true,
@@ -33,7 +33,10 @@ async function findAllByUserId(userId: string) {
  */
 async function findByIdAndUserId(id: string, userId: string) {
   return db.query.todos.findFirst({
-    where: and(eq(todos.id, id), eq(todos.userId, userId)),
+    where: and(
+      eq(todos.id as any, id) as any,
+      eq(todos.userId as any, userId) as any,
+    ) as any,
   });
 }
 
@@ -56,7 +59,12 @@ async function update(id: string, userId: string, data: UpdateTodo) {
   await db
     .update(todos)
     .set(data)
-    .where(and(eq(todos.id, id), eq(todos.userId, userId)));
+    .where(
+      and(
+        eq(todos.id as any, id) as any,
+        eq(todos.userId as any, userId) as any,
+      ) as any,
+    );
 }
 
 /**
@@ -64,7 +72,14 @@ async function update(id: string, userId: string, data: UpdateTodo) {
  * Defense-in-depth: includes userId in WHERE clause.
  */
 async function deleteById(id: string, userId: string) {
-  await db.delete(todos).where(and(eq(todos.id, id), eq(todos.userId, userId)));
+  await db
+    .delete(todos)
+    .where(
+      and(
+        eq(todos.id as any, id) as any,
+        eq(todos.userId as any, userId) as any,
+      ) as any,
+    );
 }
 
 export const TodoRepository = {

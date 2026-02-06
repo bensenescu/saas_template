@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ClipboardList, History, TreePine } from "lucide-react";
+import { ClipboardList, History } from "lucide-react";
 
 interface TabBarProps {
   currentPath?: string;
@@ -27,15 +27,6 @@ export function TabBar({ currentPath = "/" }: TabBarProps) {
           <History className="size-[1.2em]" aria-hidden="true" />
           <span className="dock-label">History</span>
         </Link>
-        <a
-          href={import.meta.env.VITE_GATEWAY_URL}
-          target="_top"
-          className="no-underline"
-          aria-label="Navigate to Gateway"
-        >
-          <TreePine className="size-[1.2em]" aria-hidden="true" />
-          <span className="dock-label">Gateway</span>
-        </a>
       </div>
     </div>
   );

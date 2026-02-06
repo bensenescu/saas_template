@@ -1,11 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { ClipboardList, History } from "lucide-react";
+import { authClient } from "@/client/auth-client";
+import { useSession } from "@/client/hooks/useSession";
 
 interface SidebarProps {
   currentPath: string;
 }
 
 export function Sidebar({ currentPath }: SidebarProps) {
+  const { data: session } = useSession();
+
   const navItems = [
     {
       to: "/",
@@ -25,13 +29,12 @@ export function Sidebar({ currentPath }: SidebarProps) {
     <div className="sidebar w-64 border-r border-base-300 h-full bg-base-100 flex flex-col">
       {/* Header */}
       <div className="px-4 py-4 border-b border-base-300">
-        <a
-          href={import.meta.env.VITE_GATEWAY_URL}
-          target="_top"
+        <Link
+          to="/"
           className="font-semibold text-base-content hover:text-primary transition-colors"
         >
-          Every App
-        </a>
+          Simple Todos
+        </Link>
       </div>
 
       {/* Navigation */}
@@ -58,6 +61,24 @@ export function Sidebar({ currentPath }: SidebarProps) {
           );
         })}
       </nav>
+
+      <div className="px-4 py-4 border-t border-base-300">
+        {session?.user?.email && (
+          <div className="text-xs text-base-content/60 truncate mb-2">
+            {session.user.email}
+          </div>
+        )}
+        <button
+          type="button"
+          className="btn btn-outline btn-sm w-full"
+          onClick={async () => {
+            await authClient.signOut();
+            window.location.href = "/sign-in";
+          }}
+        >
+          Sign out
+        </button>
+      </div>
     </div>
   );
 }
