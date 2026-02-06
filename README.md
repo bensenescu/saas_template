@@ -81,7 +81,21 @@ npx wrangler secret put APP_URL
 ### 3. Run migrations against production
 
 ```sh
-DATABASE_URL="postgres://user:password@your-neon-host:5432/dbname" pnpm run db:migrate
+pnpm run db:migrate:prod
+```
+
+Ensure `.env.production` includes `DATABASE_URL` pointing at your production Postgres.
+
+Environment files used by migrations:
+
+- Default (`pnpm run db:migrate`): loads `.env` then `.env.local` (override)
+- Local (`pnpm run db:migrate:local`): loads `.env.local`
+- Production (`pnpm run db:migrate:prod`): loads `.env.production`
+
+You can also pick any env file explicitly:
+
+```sh
+DOTENV_CONFIG_PATH=.env.staging pnpm run db:migrate
 ```
 
 ### 4. Deploy

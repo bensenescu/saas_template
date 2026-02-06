@@ -1,18 +1,18 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "every-simple-todo-template",
-  "main": "@tanstack/react-start/server-entry",
-  "compatibility_date": "2025-09-02",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": {
-    "enabled": true,
-  },
-  "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      // Replace with your Hyperdrive config ID after running:
-      //   npx wrangler hyperdrive create <name> --connection-string="postgres://..."
-      "id": "placeholder",
-    },
-  ],
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "saas-template",
+	"main": "@tanstack/react-start/server-entry",
+	"compatibility_date": "2025-09-02",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"observability": {
+		"enabled": true,
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "35d51c083da346ae85bad91bce153aa4"
+		},
+	],
 }
